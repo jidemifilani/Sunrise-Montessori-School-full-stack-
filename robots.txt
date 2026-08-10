@@ -1,0 +1,15 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /portal/
+Disallow: /payment/
+Disallow: /includes/
+Disallow: /database/
+Disallow: /login.php
+Disallow: /logout.php
+Disallow: /change-password.php
+Disallow: /2fa-setup.php
+Disallow: /2fa-verify.php
+Allow: /
+
+# Once the site is live at its real domain, add:
+# Sitemap: https://yourdomain.com/sitemap.php
