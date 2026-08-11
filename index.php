@@ -144,10 +144,10 @@ try {
 
 <section class="section alt">
   <div class="container stats">
-    <div><div class="num">1:8</div><p>Guide-to-child ratio</p></div>
-    <div><div class="num">100%</div><p>Montessori-trained guides</p></div>
-    <div><div class="num">3</div><p>Prepared environments</p></div>
-    <div><div class="num">12+</div><p>Years of excellence</p></div>
+    <div><div class="num" data-count-to="8" data-prefix="1:">1:0</div><p>Guide-to-child ratio</p></div>
+    <div><div class="num" data-count-to="100" data-suffix="%">0%</div><p>Montessori-trained guides</p></div>
+    <div><div class="num" data-count-to="3">0</div><p>Prepared environments</p></div>
+    <div><div class="num" data-count-to="12" data-suffix="+">0+</div><p>Years of excellence</p></div>
   </div>
 </section>
 

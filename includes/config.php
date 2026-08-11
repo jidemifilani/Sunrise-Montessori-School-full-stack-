@@ -38,6 +38,7 @@ define('SCHOOL_EMAIL',   'info@yourschool.com');
 define('SCHOOL_PHONE',   '+234 800 000 0000');
 define('SCHOOL_ADDRESS', 'Plot 1, Example Crescent, Abuja, Nigeria');
 define('ADMIN_NOTIFY_EMAIL', 'admissions@yourschool.com'); // receives form alerts
+define('ADMIN_NOTIFY_PHONE', env('ADMIN_NOTIFY_PHONE', '')); // optional — SMS alerts too (needs SMS_API_KEY in .env)
 
 // ---- Brand colours (used as CSS variables site-wide) ----
 define('COLOR_PRIMARY', '#1F3D2B');  // deep green

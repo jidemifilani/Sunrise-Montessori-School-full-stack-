@@ -2,8 +2,9 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/images.php';
 $apage = 'gallery'; $pageTitle = 'Gallery';
+require_role('admin');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_role('admin','staff'); csrf_check();
+    csrf_check();
     $action = $_POST['action'] ?? '';
     if ($action === 'delete') {
         $pdo->prepare("UPDATE gallery SET deleted_at = NOW() WHERE id = ?")->execute([(int)$_POST['id']]);

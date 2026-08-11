@@ -5,7 +5,8 @@ require_role('admin');
 
 // Tables that store class_level as a plain string (not a foreign key) — kept in sync
 // on rename via UPDATE, per table, inside a transaction.
-const CLASS_LEVEL_TABLES = ['students', 'fee_items', 'curriculum_activities', 'class_teachers', 'class_activity_log', 'subjects'];
+const CLASS_LEVEL_TABLES = ['students', 'fee_items', 'curriculum_activities', 'class_teachers', 'class_activity_log', 'subjects',
+    'uniform_items', 'class_capacity'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -13,16 +14,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'add') {
         $name = trim($_POST['name'] ?? '');
+        $minAge = $_POST['min_age_months'] !== '' ? (int)$_POST['min_age_months'] : null;
+        $maxAge = $_POST['max_age_months'] !== '' ? (int)$_POST['max_age_months'] : null;
         if ($name !== '') {
             try {
-                $pdo->prepare("INSERT INTO classes (name, sort_order) VALUES (?, ?)")
-                    ->execute([$name, (int)($_POST['sort_order'] ?? 0)]);
+                $pdo->prepare("INSERT INTO classes (name, sort_order, min_age_months, max_age_months) VALUES (?, ?, ?, ?)")
+                    ->execute([$name, (int)($_POST['sort_order'] ?? 0), $minAge, $maxAge]);
                 flash('Class created.');
             } catch (PDOException $e) { flash('A class with that name already exists.'); }
         }
     } elseif ($action === 'rename') {
         $id = (int)($_POST['id'] ?? 0);
         $newName = trim($_POST['name'] ?? '');
+        $minAge = $_POST['min_age_months'] !== '' ? (int)$_POST['min_age_months'] : null;
+        $maxAge = $_POST['max_age_months'] !== '' ? (int)$_POST['max_age_months'] : null;
         $st = $pdo->prepare("SELECT name FROM classes WHERE id = ?");
         $st->execute([$id]);
         $oldName = $st->fetchColumn();
@@ -30,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($oldName !== false && $newName !== '' && $newName !== $oldName) {
             try {
                 $pdo->beginTransaction();
-                $pdo->prepare("UPDATE classes SET name = ?, sort_order = ? WHERE id = ?")
-                    ->execute([$newName, (int)($_POST['sort_order'] ?? 0), $id]);
+                $pdo->prepare("UPDATE classes SET name = ?, sort_order = ?, min_age_months = ?, max_age_months = ? WHERE id = ?")
+                    ->execute([$newName, (int)($_POST['sort_order'] ?? 0), $minAge, $maxAge, $id]);
                 foreach (CLASS_LEVEL_TABLES as $table) {
                     $pdo->prepare("UPDATE `$table` SET class_level = ? WHERE class_level = ?")
                         ->execute([$newName, $oldName]);
@@ -43,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('A class with that name already exists.');
             }
         } elseif ($oldName !== false) {
-            $pdo->prepare("UPDATE classes SET sort_order = ? WHERE id = ?")
-                ->execute([(int)($_POST['sort_order'] ?? 0), $id]);
+            $pdo->prepare("UPDATE classes SET sort_order = ?, min_age_months = ?, max_age_months = ? WHERE id = ?")
+                ->execute([(int)($_POST['sort_order'] ?? 0), $minAge, $maxAge, $id]);
             flash('Class updated.');
         }
     } elseif ($action === 'delete') {
@@ -74,16 +79,20 @@ require __DIR__ . '/_layout.php';
 
 <div class="panel">
   <h3>Add a Class</h3>
-  <form method="post" style="display:grid;gap:1rem;grid-template-columns:2fr 1fr auto;align-items:end;margin-top:1rem;max-width:560px">
+  <form method="post" style="display:grid;gap:1rem;grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end;margin-top:1rem;max-width:760px">
     <?= csrf_field() ?><input type="hidden" name="action" value="add">
     <div><label>Class Name</label><input name="name" placeholder="e.g. Kindergarten" required></div>
     <div><label>Sort Order</label><input type="number" name="sort_order" value="<?= count($classes) ?>"></div>
+    <div><label>Min Age (months)</label><input type="number" name="min_age_months" min="0" placeholder="e.g. 18"></div>
+    <div><label>Max Age (months)</label><input type="number" name="max_age_months" min="0" placeholder="e.g. 36"></div>
     <div><button class="btn btn-accent">Add Class</button></div>
   </form>
+  <p style="color:#888;font-size:.85rem;margin-top:.8rem">Age range powers the Class/Age Finder on the public Programmes page —
+    leave blank to skip a class in that tool.</p>
 </div>
 
 <div class="panel"><h3>All Classes</h3><table class="table">
-<tr><th>Order</th><th>Name</th><th>Students</th><th>Action</th></tr>
+<tr><th>Order</th><th>Name</th><th>Age Range (months)</th><th>Students</th><th>Action</th></tr>
 <?php foreach ($classes as $c): ?>
 <tr>
   <td>
@@ -91,6 +100,8 @@ require __DIR__ . '/_layout.php';
       <?= csrf_field() ?><input type="hidden" name="action" value="rename">
       <input type="hidden" name="id" value="<?= $c['id'] ?>">
       <input type="hidden" name="name" value="<?= esc($c['name']) ?>">
+      <input type="hidden" name="min_age_months" value="<?= esc($c['min_age_months'] ?? '') ?>">
+      <input type="hidden" name="max_age_months" value="<?= esc($c['max_age_months'] ?? '') ?>">
       <input type="number" name="sort_order" value="<?= $c['sort_order'] ?>" style="width:70px" onchange="this.form.submit()">
     </form>
   </td>
@@ -99,8 +110,20 @@ require __DIR__ . '/_layout.php';
       <?= csrf_field() ?><input type="hidden" name="action" value="rename">
       <input type="hidden" name="id" value="<?= $c['id'] ?>">
       <input type="hidden" name="sort_order" value="<?= $c['sort_order'] ?>">
-      <input name="name" value="<?= esc($c['name']) ?>" style="max-width:220px">
+      <input name="name" value="<?= esc($c['name']) ?>" style="max-width:180px">
       <button class="btn btn-accent" style="padding:.35rem .8rem">Rename</button>
+    </form>
+  </td>
+  <td>
+    <form method="post" style="display:flex;gap:.4rem;align-items:center">
+      <?= csrf_field() ?><input type="hidden" name="action" value="rename">
+      <input type="hidden" name="id" value="<?= $c['id'] ?>">
+      <input type="hidden" name="name" value="<?= esc($c['name']) ?>">
+      <input type="hidden" name="sort_order" value="<?= $c['sort_order'] ?>">
+      <input type="number" name="min_age_months" value="<?= esc($c['min_age_months'] ?? '') ?>" style="width:70px" placeholder="min">
+      &ndash;
+      <input type="number" name="max_age_months" value="<?= esc($c['max_age_months'] ?? '') ?>" style="width:70px" placeholder="max">
+      <button class="btn btn-accent" style="padding:.35rem .8rem">Save</button>
     </form>
   </td>
   <td><?= (int)$c['student_count'] ?></td>
@@ -110,6 +133,6 @@ require __DIR__ . '/_layout.php';
     <button style="background:none;border:none;color:#c62828;cursor:pointer">Delete</button></form></td>
 </tr>
 <?php endforeach; ?>
-<?php if (!$classes): ?><tr><td colspan="4">No classes yet — add one above.</td></tr><?php endif; ?>
+<?php if (!$classes): ?><tr><td colspan="5">No classes yet — add one above.</td></tr><?php endif; ?>
 </table></div>
 <?php require __DIR__ . '/_layout_end.php'; ?>

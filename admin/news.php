@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 $apage = 'news'; $pageTitle = 'News';
+require_role('admin');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_role('admin','staff'); csrf_check();
+    csrf_check();
     $action = $_POST['action'] ?? '';
     if ($action === 'delete') {
         $pdo->prepare("UPDATE news SET deleted_at = NOW() WHERE id = ?")->execute([(int)$_POST['id']]);
@@ -16,13 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $_POST['title']), '-'));
         $pub  = !empty($_POST['published']) ? date('Y-m-d H:i:s') : null;
+        $category = trim($_POST['category'] ?? '') ?: null;
         if (!empty($_POST['id'])) {
-            $pdo->prepare("UPDATE news SET title=?, slug=?, body=?, published_at=COALESCE(published_at, ?) WHERE id=?")
-                ->execute([$_POST['title'], $slug, $_POST['body'], $pub, (int)$_POST['id']]);
+            $pdo->prepare("UPDATE news SET title=?, slug=?, body=?, category=?, published_at=COALESCE(published_at, ?) WHERE id=?")
+                ->execute([$_POST['title'], $slug, $_POST['body'], $category, $pub, (int)$_POST['id']]);
             flash('Article updated.');
         } else {
-            $pdo->prepare("INSERT INTO news (title,slug,body,published_at) VALUES (?,?,?,?)")
-                ->execute([$_POST['title'], $slug . '-' . time(), $_POST['body'], $pub]);
+            $pdo->prepare("INSERT INTO news (title,slug,body,category,published_at) VALUES (?,?,?,?,?)")
+                ->execute([$_POST['title'], $slug . '-' . time(), $_POST['body'], $category, $pub]);
             flash('Article created.');
         }
     }
@@ -46,15 +48,17 @@ require __DIR__ . '/_layout.php';
     <?php if ($edit): ?><input type="hidden" name="id" value="<?= $edit['id'] ?>"><?php endif; ?>
     <div><label>Title</label><input name="title" required value="<?= esc($edit['title'] ?? '') ?>"></div>
     <div><label>Body</label><textarea name="body" rows="7" required><?= esc($edit['body'] ?? '') ?></textarea></div>
+    <div><label>Category (optional)</label><input name="category" placeholder="e.g. Events, Achievements, Announcements" value="<?= esc($edit['category'] ?? '') ?>"></div>
     <label><input type="checkbox" name="published" style="width:auto" <?= !empty($edit['published_at'])?'checked':'' ?>> Published</label>
     <div><button class="btn btn-accent">Save</button>
       <?php if ($edit): ?><a href="/admin/news.php" class="btn" style="background:#ddd">Cancel</a><?php endif; ?></div>
   </form>
 </div>
 <div class="panel"><table class="table">
-<tr><th>Title</th><th>Published</th><th>Actions</th></tr>
+<tr><th>Title</th><th>Category</th><th>Published</th><th>Actions</th></tr>
 <?php foreach ($list as $n): ?>
 <tr><td><?= esc($n['title']) ?></td>
+    <td><?= esc($n['category'] ?: '—') ?></td>
     <td><?= $n['published_at'] ? date('j M Y', strtotime($n['published_at'])) : '<em>draft</em>' ?></td>
     <td><a href="?edit=<?= $n['id'] ?>">Edit</a> &nbsp;
       <form method="post" style="display:inline" onsubmit="return confirm('Move this article to trash?')">

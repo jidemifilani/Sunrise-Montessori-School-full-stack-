@@ -23,7 +23,8 @@ function send_security_headers() {
         . "connect-src 'self'; "
         // Club activity videos only ever embed these two domains (see video_embed_url()
         // in includes/clubs.php, which rejects anything else before it reaches the DB).
-        . "frame-src https://www.youtube.com https://player.vimeo.com; "
+        // google.com is the Contact page's map embed (no API key needed for this form).
+        . "frame-src https://www.youtube.com https://player.vimeo.com https://www.google.com; "
         . "frame-ancestors 'self'; "
         . "base-uri 'self'; "
         . "form-action 'self';");
@@ -72,10 +73,42 @@ function csrf_check() {
 }
 
 function notify_admin($subject, $body) {
-    return send_mail(ADMIN_NOTIFY_EMAIL, SCHOOL_NAME . ' Admin', $subject, $body);
+    $emailed = send_mail(ADMIN_NOTIFY_EMAIL, SCHOOL_NAME . ' Admin', $subject, $body);
+    if (ADMIN_NOTIFY_PHONE) send_sms(ADMIN_NOTIFY_PHONE, $subject . ' — check your email for details.');
+    return $emailed;
 }
 
 function naira($amount) { return '₦' . number_format((float)$amount, 2); }
+
+// 1 -> "st", 2 -> "nd", 3 -> "rd", 4-20 -> "th", 21 -> "st", etc. — for report card position.
+function ordinal_suffix($n) {
+    $n = (int)$n;
+    if ($n % 100 >= 11 && $n % 100 <= 13) return 'th';
+    return ['th', 'st', 'nd', 'rd'][$n % 10] ?? 'th';
+}
+
+// Looks up the admin-managed grading scale (Admin -> Grading Scale) instead of a
+// hardcoded band, so each school can set its own cutoffs for its report cards.
+// Falls back to a plain A-F/80-65-50-40 split if no scale rows exist yet.
+function calc_grade(PDO $pdo, $score) {
+    static $scale = null;
+    if ($scale === null) $scale = $pdo->query("SELECT * FROM grade_scale ORDER BY min_score DESC")->fetchAll();
+    $score = (float)$score;
+    foreach ($scale as $band) {
+        if ($score >= (float)$band['min_score'] && $score <= (float)$band['max_score']) return $band['grade'];
+    }
+    if ($scale) return end($scale)['grade'];
+    return $score >= 80 ? 'A' : ($score >= 65 ? 'B' : ($score >= 50 ? 'C' : ($score >= 40 ? 'D' : 'F')));
+}
+
+// The label (e.g. "Excellent") for a grade letter, from the same admin-managed scale.
+function grade_label(PDO $pdo, $grade) {
+    static $labels = null;
+    if ($labels === null) {
+        $labels = $pdo->query("SELECT grade, label FROM grade_scale")->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+    return $labels[$grade] ?? '';
+}
 
 // ---- Pagination ----
 function current_page() {

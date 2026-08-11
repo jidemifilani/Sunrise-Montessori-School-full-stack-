@@ -29,6 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'unassign') {
         $pdo->prepare("DELETE FROM class_teachers WHERE id = ?")->execute([(int)($_POST['id'] ?? 0)]);
         flash('Assignment removed.');
+    } elseif ($action === 'toggle_staff_status') {
+        // Guarded to 'staff' only — admins can't disable another admin (or themselves)
+        // from this UI, which would risk locking everyone out of the CMS.
+        $id = (int)($_POST['id'] ?? 0);
+        $pdo->prepare("UPDATE users SET status = IF(status='active','disabled','active') WHERE id = ? AND role = 'staff'")
+            ->execute([$id]);
+        flash('Staff account status updated.');
     }
     redirect('/admin/class-teachers.php');
 }
@@ -80,5 +87,20 @@ require __DIR__ . '/_layout.php';
   <button style="background:none;border:none;color:#c62828;cursor:pointer">Remove</button></form></td></tr>
 <?php endforeach; ?>
 <?php if (!$assignments): ?><tr><td colspan="4">No teachers assigned to a class yet. Admins can manage every class regardless.</td></tr><?php endif; ?>
+</table></div>
+
+<div class="panel"><h3>Staff Accounts</h3><table class="table">
+<tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+<?php foreach ($staff as $s): if ($s['role'] !== 'staff') continue; ?>
+<tr>
+  <td><?= esc($s['name']) ?></td><td><?= esc($s['email']) ?></td><td><?= esc($s['role']) ?></td>
+  <td><span class="badge <?= $s['status'] === 'active' ? 'paid' : 'unpaid' ?>"><?= esc($s['status']) ?></span></td>
+  <td><form method="post" onsubmit="return confirm('<?= $s['status'] === 'active' ? 'Disable' : 'Re-enable' ?> this staff account?')">
+    <?= csrf_field() ?><input type="hidden" name="action" value="toggle_staff_status">
+    <input type="hidden" name="id" value="<?= $s['id'] ?>">
+    <button class="btn btn-accent" style="padding:.35rem .8rem"><?= $s['status'] === 'active' ? 'Disable' : 'Re-enable' ?></button>
+  </form></td>
+</tr>
+<?php endforeach; ?>
 </table></div>
 <?php require __DIR__ . '/_layout_end.php'; ?>

@@ -3,6 +3,12 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     http_response_code(403);
     exit('Direct access not permitted.');
 }
+// payment/webhook.php includes this without going through auth.php (no session needed
+// for a server-to-server callback), so notify_admin() isn't guaranteed to be loaded —
+// declare the dependency here rather than relying on the caller to have it.
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/sms.php';
 
 function paystack_verify_transaction($reference) {
     $ch = curl_init('https://api.paystack.co/transaction/verify/' . rawurlencode($reference));
@@ -47,7 +53,14 @@ function paystack_settle_invoice(PDO $pdo, $reference, array $apiResponse) {
 
         if (!$invoice) { $pdo->commit(); return 'not_found'; }
         if ($invoice['status'] === 'paid') { $pdo->commit(); return 'already_paid'; }
-        if ($paidKobo < (int)round($invoice['amount'] * 100)) { $pdo->commit(); return 'amount_mismatch'; }
+        if ($paidKobo < (int)round($invoice['amount'] * 100)) {
+            $pdo->commit();
+            notify_admin('Payment amount mismatch — needs review',
+                "Invoice #{$invoice['id']} (ref $reference) expected " . round($invoice['amount'] * 100)
+                . " kobo but Paystack reported $paidKobo kobo paid. The invoice was NOT marked paid. "
+                . "Check the transaction directly in your Paystack dashboard before resolving manually.");
+            return 'amount_mismatch';
+        }
 
         $pdo->prepare("UPDATE invoices SET status = 'paid', paid_at = NOW() WHERE id = ?")->execute([$invoice['id']]);
         $pdo->commit();
@@ -55,6 +68,9 @@ function paystack_settle_invoice(PDO $pdo, $reference, array $apiResponse) {
     } catch (Exception $e) {
         $pdo->rollBack();
         error_log('Paystack settle error for ref ' . $reference . ': ' . $e->getMessage());
+        notify_admin('Payment settlement error — needs review',
+            "Settling payment ref $reference failed with an internal error: {$e->getMessage()}. "
+            . "The invoice was NOT marked paid. Check the transaction in your Paystack dashboard.");
         return 'error';
     }
 }

@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $st = $pdo->prepare("SELECT * FROM fee_items WHERE id=?");
         $st->execute([(int)$_POST['fee_item_id']]);
         if ($fee = $st->fetch()) {
-            $students = $pdo->prepare("SELECT id FROM students WHERE class_level=?");
+            $students = $pdo->prepare("SELECT id FROM students WHERE class_level=? AND status='active'");
             $students->execute([$fee['class_level']]);
             $ins = $pdo->prepare("INSERT INTO invoices (student_id,fee_item_id,amount) VALUES (?,?,?)");
             $n = 0;

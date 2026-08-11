@@ -53,14 +53,25 @@ echo "Smoke testing $base\n\n";
 echo "Public pages return 200:\n";
 foreach (['index.php', 'about.php', 'programmes.php', 'admissions.php', 'contact.php',
           'news.php', 'gallery.php', 'leadership.php', 'login.php', 'privacy.php',
-          'robots.txt', 'sitemap.php'] as $p) {
+          'robots.txt', 'sitemap.php', 'clubs.php', 'documents.php', 'search.php',
+          'forgot-password.php', 'calendar.php', 'healthz.php', 'tour.php', 'fees.php', 'faq.php',
+          'events.php', 'team.php', 'admission-process.php', 'term-dates.php', 'uniform.php',
+          'resources.php', 'fee-calculator.php', 'careers.php', 'testimonials.php', 'campus-map.php',
+          'policies.php', 'prospectus.php', 'manifest.php', 'offline.html', 'sw.js'] as $p) {
     [$code] = http_get("$base/$p");
     check($p, $code === 200);
 }
 
 echo "\nProtected pages redirect without a session:\n";
 foreach (['admin/index.php', 'admin/attendance.php', 'admin/curriculum.php', 'admin/class-teachers.php',
-          'portal/index.php', 'portal/attendance.php', 'portal/curriculum.php'] as $p) {
+          'admin/classes.php', 'admin/results-bulk.php', 'admin/clubs.php', 'admin/club-activities.php',
+          'admin/pages.php', 'admin/documents.php', 'admin/data-requests.php',
+          'admin/tour-requests.php', 'admin/faqs.php', 'admin/newsletter.php',
+          'admin/staff-directory.php', 'admin/term-dates.php', 'admin/site-alerts.php',
+          'admin/uniform-items.php', 'admin/resources.php', 'admin/class-capacity.php',
+          'admin/careers.php', 'admin/job-applications.php', 'admin/testimonials.php',
+          'portal/index.php', 'portal/attendance.php', 'portal/curriculum.php', 'portal/privacy-requests.php',
+          'report-card.php', 'receipt.php'] as $p) {
     [$code] = http_get("$base/$p");
     check($p, $code === 302);
 }

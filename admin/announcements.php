@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 $apage = 'ann'; $pageTitle = 'Announcements';
+require_role('admin');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_role('admin','staff'); csrf_check();
+    csrf_check();
     if (($_POST['action'] ?? '') === 'delete') {
         $pdo->prepare("DELETE FROM announcements WHERE id=?")->execute([(int)$_POST['id']]);
         flash('Announcement deleted.');
@@ -26,6 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     redirect('/admin/announcements.php');
 }
+$pg = paginate_count($pdo, "SELECT COUNT(*) FROM announcements");
+$announcements = $pdo->prepare("SELECT * FROM announcements ORDER BY created_at DESC LIMIT {$pg['perPage']} OFFSET {$pg['offset']}");
+$announcements->execute();
 require __DIR__ . '/_layout.php';
 ?>
 <h1 style="margin-bottom:1.5rem">Announcements</h1>
@@ -41,12 +45,14 @@ require __DIR__ . '/_layout.php';
 </div>
 <div class="panel"><table class="table">
 <tr><th>Title</th><th>Audience</th><th>Date</th><th>Action</th></tr>
-<?php foreach ($pdo->query("SELECT * FROM announcements ORDER BY created_at DESC") as $a): ?>
+<?php foreach ($announcements as $a): ?>
 <tr><td><?= esc($a['title']) ?></td><td><?= esc($a['audience']) ?></td>
 <td><?= date('j M Y', strtotime($a['created_at'])) ?></td>
 <td><form method="post" onsubmit="return confirm('Delete?')">
   <?= csrf_field() ?><input type="hidden" name="action" value="delete">
   <input type="hidden" name="id" value="<?= $a['id'] ?>">
   <button style="background:none;border:none;color:#c62828;cursor:pointer">Delete</button></form></td></tr>
-<?php endforeach; ?></table></div>
+<?php endforeach; ?></table>
+<?= render_pagination($pg['page'], $pg['totalPages'], '/admin/announcements.php') ?>
+</div>
 <?php require __DIR__ . '/_layout_end.php'; ?>

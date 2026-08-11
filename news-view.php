@@ -15,6 +15,16 @@ require_once __DIR__ . '/includes/header.php';
   <small style="color:#888"><?= date('j F Y', strtotime($n['published_at'])) ?></small>
   <?php if ($n['image']): ?><img src="/<?= esc($n['image']) ?>" alt="<?= esc($n['title']) ?>" style="border-radius:8px;margin:1.2rem 0"><?php endif; ?>
   <div style="margin-top:1.2rem"><?= nl2br(esc($n['body'])) ?></div>
+
+  <?php $shareUrl = current_url(); $shareText = rawurlencode($n['title']); $shareUrlEnc = rawurlencode($shareUrl); ?>
+  <div class="share-bar">
+    <span>Share:</span>
+    <a href="https://wa.me/?text=<?= $shareText ?>%20<?= $shareUrlEnc ?>" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=<?= $shareUrlEnc ?>" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
+    <a href="https://twitter.com/intent/tweet?text=<?= $shareText ?>&amp;url=<?= $shareUrlEnc ?>" target="_blank" rel="noopener" aria-label="Share on X">X</a>
+    <button type="button" class="copy-link-btn" data-url="<?= esc($shareUrl) ?>">Copy Link</button>
+  </div>
+
   <p style="margin-top:2rem"><a href="/news.php">&larr; Back to News</a></p>
 </div></section>
 <script type="application/ld+json"><?= json_encode([

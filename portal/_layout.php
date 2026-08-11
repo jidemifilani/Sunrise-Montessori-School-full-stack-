@@ -27,6 +27,7 @@ $ppage = $ppage ?? '';
     <a class="<?= $ppage==='classlog'?'active':'' ?>" href="/portal/class-log.php">Class Updates</a>
     <a class="<?= $ppage==='fees'?'active':'' ?>" href="/portal/fees.php">Fees &amp; Payments</a>
     <a class="<?= $ppage==='ann'?'active':'' ?>" href="/portal/announcements.php">Announcements</a>
+    <a class="<?= $ppage==='privacy'?'active':'' ?>" href="/portal/privacy-requests.php">Privacy Requests</a>
     <a href="/2fa-setup.php">Account Security</a>
     <a href="/logout.php" style="margin-top:1rem;color:#e57373">Log Out (<?= esc($u['name']) ?>)</a>
   </aside>

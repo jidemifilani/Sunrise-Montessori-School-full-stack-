@@ -10,6 +10,9 @@ $page = $page ?? '';
 $ogDescription = $ogDescription ?? SCHOOL_TAGLINE;
 $ogImage = $ogImage ?? (site_base_url() . '/assets/img/hero.jpg');
 $pageUrl = current_url();
+$siteAlert = null;
+try { $siteAlert = $pdo->query("SELECT * FROM site_alerts WHERE active = 1 ORDER BY created_at DESC LIMIT 1")->fetch(); }
+catch (Exception $e) {}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -31,6 +34,8 @@ $pageUrl = current_url();
 <meta name="twitter:image" content="<?= esc($ogImage) ?>">
 <link rel="stylesheet" href="<?= asset_url('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset_url('assets/css/style.css') ?>">
+<link rel="manifest" href="/manifest.php">
+<meta name="theme-color" content="<?= COLOR_PRIMARY ?>">
 <style>
 :root{
   --primary: <?= COLOR_PRIMARY ?>;
@@ -56,6 +61,14 @@ $pageUrl = current_url();
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="site-header" id="siteHeader">
+  <?php if ($siteAlert): ?>
+  <div class="site-alert site-alert-<?= esc($siteAlert['level']) ?>" id="siteAlert" data-alert-id="<?= (int)$siteAlert['id'] ?>">
+    <div class="container site-alert-inner">
+      <span><?= esc($siteAlert['message']) ?></span>
+      <button type="button" id="siteAlertDismiss" aria-label="Dismiss alert">&times;</button>
+    </div>
+  </div>
+  <?php endif; ?>
   <div class="container nav-wrap">
     <a class="brand" href="/index.php">
       <img src="/<?= esc(SCHOOL_LOGO) ?>" alt="<?= esc(SCHOOL_NAME) ?> logo"
@@ -72,8 +85,14 @@ $pageUrl = current_url();
           <a href="/about.php">About Us</a>
           <a href="/about.php#history">Our History</a>
           <a href="/about.php#vision">Our Vision</a>
-          <a href="/about.php#policies">School Policies</a>
+          <a href="/policies.php">School Policies</a>
           <a href="/leadership.php">Leadership Team</a>
+          <a href="/team.php">Meet Our Team</a>
+          <a href="/term-dates.php">Term Dates</a>
+          <a href="/uniform.php">Uniform &amp; Supplies</a>
+          <a href="/resources.php">Parent Resources</a>
+          <a href="/faq.php">FAQs</a>
+          <a href="/campus-map.php">Campus Map</a>
         </div>
       </div>
 
@@ -87,15 +106,30 @@ $pageUrl = current_url();
       </div>
 
       <div class="dropdown">
+        <a href="/tour.php" class="drop-toggle <?= $page==='admissions'?'active':'' ?>">Admissions &#9662;</a>
+        <div class="dropdown-menu">
+          <a href="/admission-process.php">Admission Process</a>
+          <a href="/tour.php">Book a Campus Tour</a>
+          <a href="/fees.php">Fee Structure</a>
+          <a href="/fee-calculator.php">Fee Calculator</a>
+          <a href="/prospectus.php" target="_blank">Download Prospectus</a>
+          <a href="/careers.php">Careers</a>
+        </div>
+      </div>
+
+      <div class="dropdown">
         <a href="/news.php" class="drop-toggle <?= $page==='news'?'active':'' ?>">News &amp; Media &#9662;</a>
         <div class="dropdown-menu">
           <a href="/news.php">News &amp; Events</a>
+          <a href="/events.php">Events Calendar</a>
           <a href="/gallery.php">Gallery</a>
           <a href="/clubs.php">Clubs &amp; Activities</a>
+          <a href="/testimonials.php">Testimonials</a>
         </div>
       </div>
 
       <a href="/contact.php" class="<?= $page==='contact'?'active':'' ?>">Contact Us</a>
+      <a href="/search.php" class="<?= $page==='search'?'active':'' ?>" aria-label="Search">&#128269;</a>
       <a href="/login.php">Portal</a>
       <a href="/admissions.php" class="btn btn-accent nav-cta">Apply Now</a>
     </nav>

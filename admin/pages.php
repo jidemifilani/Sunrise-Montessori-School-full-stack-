@@ -5,17 +5,18 @@ require_role('admin');
 
 $schema = page_content_schema();
 $pageLabels = ['home' => 'Home', 'about' => 'About', 'programmes' => 'Programmes',
-    'leadership' => 'Leadership', 'contact' => 'Contact'];
+    'leadership' => 'Leadership', 'contact' => 'Contact', 'policies' => 'Policies'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $target = $_POST['target_page'] ?? '';
     if (!isset($schema[$target])) { flash('Unknown page.'); redirect('/admin/pages.php'); }
 
-    $stmt = $pdo->prepare("INSERT INTO page_content (page, field_key, content) VALUES (?,?,?)
-        ON DUPLICATE KEY UPDATE content = VALUES(content)");
+    $u = current_user();
+    $stmt = $pdo->prepare("INSERT INTO page_content (page, field_key, content, updated_by) VALUES (?,?,?,?)
+        ON DUPLICATE KEY UPDATE content = VALUES(content), updated_by = VALUES(updated_by)");
     foreach (array_keys($schema[$target]) as $key) {
-        $stmt->execute([$target, $key, trim($_POST['field'][$key] ?? '')]);
+        $stmt->execute([$target, $key, trim($_POST['field'][$key] ?? ''), $u['id']]);
     }
     flash(($pageLabels[$target] ?? $target) . ' page content updated.');
     redirect('/admin/pages.php?page=' . urlencode($target));
@@ -23,6 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $selected = $_GET['page'] ?? 'home';
 if (!isset($schema[$selected])) $selected = 'home';
+
+$st = $pdo->prepare("SELECT pc.field_key, pc.updated_at, u.name uname FROM page_content pc
+    LEFT JOIN users u ON u.id = pc.updated_by WHERE pc.page = ?");
+$st->execute([$selected]);
+$editInfo = [];
+foreach ($st->fetchAll() as $row) $editInfo[$row['field_key']] = $row;
 
 require __DIR__ . '/_layout.php';
 ?>
@@ -52,6 +59,10 @@ require __DIR__ . '/_layout.php';
           <textarea name="field[<?= esc($key) ?>]" rows="4"><?= esc($val) ?></textarea>
         <?php else: ?>
           <input name="field[<?= esc($key) ?>]" value="<?= esc($val) ?>">
+        <?php endif; ?>
+        <?php if ($info = $editInfo[$key] ?? null): ?>
+          <small style="color:#999">Last edited by <?= esc($info['uname'] ?? 'a deleted user') ?>
+            on <?= date('j M Y, g:i A', strtotime($info['updated_at'])) ?></small>
         <?php endif; ?>
       </div>
     <?php endforeach; ?>

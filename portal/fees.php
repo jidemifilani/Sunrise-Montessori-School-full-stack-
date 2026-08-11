@@ -21,7 +21,7 @@ $invoices = $st->fetchAll();
     <?= csrf_field() ?><input type="hidden" name="invoice_id" value="<?= $i['id'] ?>">
     <button class="btn btn-accent" style="padding:.4rem 1rem">Pay Now</button>
   </form>
-<?php else: ?>Paid<?php endif; ?></td></tr>
+<?php else: ?><a href="/receipt.php?invoice_id=<?= $i['id'] ?>" target="_blank">View Receipt</a><?php endif; ?></td></tr>
 <?php endforeach; ?>
 <?php if (!$invoices): ?><tr><td colspan="5">No invoices yet.</td></tr><?php endif; ?>
 </table></div>

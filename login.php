@@ -11,6 +11,16 @@ define('LOGIN_LOCKOUT_MINUTES', 15);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+
+    // IP-wide throttle, separate from the per-account lockout above — stops an
+    // attacker spraying many different email addresses from a single IP, which
+    // would never trip any one account's failed_attempts counter.
+    if (form_rate_limited($pdo, 'login', 10, 15)) {
+        flash('Too many login attempts from this location. Please wait a few minutes and try again.');
+        redirect('/login.php');
+    }
+    record_form_submission($pdo, 'login');
+
     $st = $pdo->prepare("SELECT * FROM users WHERE email = ? AND status = 'active'");
     $st->execute([trim($_POST['email'] ?? '')]);
     $u = $st->fetch();
@@ -58,6 +68,7 @@ require_once __DIR__ . '/includes/header.php';
     <div><label>Password</label><input type="password" name="password" required></div>
     <div><button class="btn btn-accent" style="width:100%">Log In</button></div>
   </form>
+  <p style="text-align:center;margin-top:1rem"><a href="/forgot-password.php" style="font-size:.9rem">Forgot your password?</a></p>
   <p style="text-align:center;margin-top:1rem;color:#888;font-size:.9rem">
     Parents: accounts are created by the school office. Contact us if you need access.</p>
 </div></section>

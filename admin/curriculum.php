@@ -54,7 +54,7 @@ if (!in_array($selectedClass, $myClasses, true)) $selectedClass = $myClasses[0] 
 
 $classStudents = [];
 if ($selectedClass) {
-    $st = $pdo->prepare("SELECT id, name, admission_no FROM students WHERE class_level = ? ORDER BY name");
+    $st = $pdo->prepare("SELECT id, name, admission_no FROM students WHERE class_level = ? AND status = 'active' ORDER BY name");
     $st->execute([$selectedClass]);
     $classStudents = $st->fetchAll();
 }

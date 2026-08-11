@@ -14,6 +14,15 @@ a{color:var(--primary);text-decoration:none}
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--primary);color:#fff;padding:.75rem 1.25rem;z-index:1000;border-radius:0 0 6px 0}
 .skip-link:focus{left:0}
 
+/* ================= Site alert banner ================= */
+.site-alert{padding:.6rem 0;font-size:.85rem;text-align:center}
+.site-alert[hidden]{display:none}
+.site-alert-inner{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+.site-alert-info{background:#e3f2fd;color:#0d47a1}
+.site-alert-warning{background:#fff8e1;color:#8d6e00}
+.site-alert-critical{background:#fdecea;color:#b71c1c}
+.site-alert button{background:none;border:none;font-size:1.2rem;line-height:1;cursor:pointer;color:inherit;flex-shrink:0}
+
 /* ================= Header ================= */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:100;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08)}
 .nav-wrap{display:flex;align-items:center;justify-content:space-between;padding:.6rem 20px}
@@ -75,6 +84,77 @@ a{color:var(--primary);text-decoration:none}
 .testimonial p{font-style:italic;color:#444;margin-bottom:1rem}
 .testimonial strong{color:var(--accent);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
 
+/* ================= FAQ accordion ================= */
+.faq-item{background:#fff;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.06);margin-bottom:1rem;overflow:hidden}
+.faq-item summary{cursor:pointer;padding:1.1rem 1.4rem;font-weight:600;color:var(--primary);list-style:none;
+  display:flex;justify-content:space-between;align-items:center}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';font-size:1.3rem;color:var(--accent);flex-shrink:0;margin-left:1rem}
+.faq-item[open] summary::after{content:'\2212'}
+.faq-answer{padding:0 1.4rem 1.2rem;color:#444;line-height:1.6}
+
+/* ================= Floating buttons ================= */
+.whatsapp-fab{position:fixed;right:22px;bottom:22px;z-index:150;width:56px;height:56px;border-radius:50%;
+  background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25);
+  transition:.2s}
+.whatsapp-fab:hover{transform:scale(1.08)}
+.back-to-top{position:fixed;right:22px;bottom:88px;z-index:150;width:44px;height:44px;border-radius:50%;
+  background:var(--primary);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);
+  transition:.2s;opacity:.9}
+.back-to-top:hover{opacity:1;transform:translateY(-3px)}
+@media(max-width:480px){.whatsapp-fab{right:16px;bottom:16px;width:50px;height:50px}.back-to-top{right:16px;bottom:78px;width:40px;height:40px}}
+
+/* ================= Accessibility toolbar ================= */
+.a11y-toolbar{position:fixed;left:22px;bottom:22px;z-index:210}
+.a11y-toggle{width:44px;height:44px;border-radius:50%;background:var(--dark);color:#fff;border:none;
+  font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:.2s}
+.a11y-toggle:hover{transform:translateY(-3px)}
+.a11y-panel{position:absolute;left:0;bottom:56px;background:#fff;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.18);
+  padding:1rem;width:220px}
+.a11y-panel[hidden]{display:none}
+.a11y-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;font-size:.85rem}
+.a11y-row button,.a11y-panel>button{background:#f0efe9;border:1px solid #ddd;border-radius:4px;padding:.3rem .6rem;cursor:pointer;font:inherit;font-size:.85rem}
+.a11y-row button[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+@media(max-width:480px){.a11y-toolbar{left:16px;bottom:16px}}
+
+/* Text-size scaling (rem-based, so this cascades through the whole design) */
+html.a11y-fs-1{font-size:112.5%}
+html.a11y-fs-2{font-size:125%}
+
+/* Reduced-risk high-contrast mode: forces pure black-on-white body text and stronger borders */
+html.a11y-contrast body{background:#fff;color:#000}
+html.a11y-contrast a{text-decoration:underline;color:#00248f}
+html.a11y-contrast .card,html.a11y-contrast .panel,html.a11y-contrast .why-card,
+html.a11y-contrast .testimonial,html.a11y-contrast .faq-item{border:2px solid #000}
+html.a11y-contrast .section-sub{color:#333}
+
+/* ================= Sticky Apply Now bar ================= */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:190;background:var(--primary);color:#fff;
+  padding:.7rem 1.5rem;display:flex;gap:1.2rem;align-items:center;justify-content:center;flex-wrap:wrap;
+  box-shadow:0 -4px 16px rgba(0,0,0,.15);font-size:.9rem}
+.sticky-cta[hidden]{display:none}
+.sticky-cta a.btn{padding:.5rem 1.3rem}
+.sticky-cta button{background:none;border:none;color:#fff;font-size:1.2rem;line-height:1;cursor:pointer;opacity:.8}
+.sticky-cta button:hover{opacity:1}
+
+/* ================= Comparison table ================= */
+.compare-table{width:100%;border-collapse:collapse;margin-top:1.5rem}
+.compare-table th,.compare-table td{padding:.9rem 1.1rem;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.compare-table th{background:var(--primary);color:#fff}
+.compare-table td:first-child{font-weight:600;color:var(--primary);white-space:nowrap}
+
+/* ================= Share bar ================= */
+.share-bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:2rem;padding-top:1.4rem;border-top:1px solid #eee}
+.share-bar span{font-weight:600;color:var(--primary);font-size:.9rem}
+.share-bar a,.share-bar button{font-size:.85rem;padding:.4rem .9rem;border-radius:20px;background:#f7f6f2;color:var(--primary);
+  border:1px solid #e2e0da;cursor:pointer;font:inherit}
+.share-bar a:hover,.share-bar button:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* ================= Contact map ================= */
+.map-embed{position:relative;width:100%;padding-top:38%;border-radius:8px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.map-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:640px){.map-embed{padding-top:70%}}
+
 /* ================= Club activity feed ================= */
 .activity-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.8rem}
 .activity-card{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.07)}
@@ -118,7 +198,29 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 
 /* ================= Gallery ================= */
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
-.gallery-grid img{width:100%;height:220px;object-fit:cover;border-radius:6px}
+.gallery-grid img{width:100%;height:220px;object-fit:cover;border-radius:6px;cursor:zoom-in;transition:.2s}
+.gallery-grid img:hover{opacity:.85}
+
+/* ================= Lightbox ================= */
+.lightbox{position:fixed;inset:0;z-index:300;background:rgba(10,15,12,.94);display:flex;align-items:center;justify-content:center}
+.lightbox img{max-width:88vw;max-height:86vh;object-fit:contain;border-radius:4px}
+.lightbox-close{position:absolute;top:18px;right:24px;background:none;border:none;color:#fff;font-size:2.2rem;cursor:pointer;line-height:1}
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;color:#fff;
+  font-size:1.3rem;width:48px;height:48px;border-radius:50%;cursor:pointer;transition:.2s}
+.lightbox-nav:hover{background:rgba(255,255,255,.3)}
+.lightbox-prev{left:18px}
+.lightbox-next{right:18px}
+@media(max-width:640px){.lightbox-nav{width:38px;height:38px;font-size:1rem}}
+
+/* ================= Campus map ================= */
+.campus-map-wrap{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start}
+.campus-map-grid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,110px);gap:.6rem}
+.campus-spot{border:2px solid var(--primary);background:#fff;color:var(--primary);border-radius:8px;font-weight:600;
+  font-size:.9rem;cursor:pointer;transition:.2s;padding:.5rem}
+.campus-spot:hover,.campus-spot.active{background:var(--primary);color:#fff}
+.campus-map-info{background:#fff;border-radius:8px;padding:1.4rem;box-shadow:0 6px 24px rgba(0,0,0,.07);min-height:120px}
+.campus-map-info h3{margin-bottom:.5rem}
+@media(max-width:760px){.campus-map-wrap{grid-template-columns:1fr}.campus-map-grid{grid-template-rows:repeat(3,90px)}.campus-spot{font-size:.78rem}}
 
 /* ================= Page hero (inner pages) ================= */
 .page-hero{background:linear-gradient(rgba(20,38,28,.82),rgba(20,38,28,.82)),url('../img/hero.jpg') center/cover no-repeat,var(--primary);
@@ -132,6 +234,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 .site-footer a{display:block;color:#cfcfcf;margin-bottom:.4rem}
 .site-footer a:hover{color:var(--accent)}
 .footer-bottom{border-top:1px solid rgba(255,255,255,.12);text-align:center;padding:1.2rem;font-size:.85rem}
+
+/* ================= Cookie banner ================= */
+.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:200;background:var(--dark);color:#f0f0f0;
+  padding:1rem 1.5rem;display:flex;gap:1.2rem;align-items:center;justify-content:center;flex-wrap:wrap;
+  box-shadow:0 -4px 16px rgba(0,0,0,.15);font-size:.9rem}
+.cookie-banner[hidden]{display:none}
+.cookie-banner a{color:var(--accent)}
+.cookie-banner button{padding:.5rem 1.3rem;flex-shrink:0}
 
 /* ================= Tables (portal/admin) ================= */
 .table{width:100%;border-collapse:collapse;background:#fff}

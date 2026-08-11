@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'add') {
         $title = trim($_POST['title'] ?? '');
         $details = trim($_POST['details'] ?? '');
-        $postedAt = $_POST['posted_at'] ?: date('Y-m-d');
+        $postedAt = ($_POST['posted_at'] ?? '') ?: date('Y-m-d');
         $mediaType = in_array($_POST['media_type'] ?? '', ['none', 'image', 'video_url'], true)
             ? $_POST['media_type'] : 'none';
         $mediaPath = null;

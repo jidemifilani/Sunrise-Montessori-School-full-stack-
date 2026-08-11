@@ -55,7 +55,13 @@ require_once __DIR__ . '/includes/header.php';
     <div class="card"><div class="card-body"><h3>Phone</h3><p><?= esc(SCHOOL_PHONE) ?></p></div></div>
     <div class="card"><div class="card-body"><h3>Email</h3><p><?= esc(SCHOOL_EMAIL) ?></p></div></div>
   </div>
-  <h2 class="section-title">Send an Enquiry</h2>
+
+  <div class="map-embed">
+    <iframe src="https://www.google.com/maps?q=<?= urlencode(SCHOOL_ADDRESS) ?>&output=embed"
+      title="<?= esc(SCHOOL_NAME) ?> location" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+
+  <h2 class="section-title" style="margin-top:3rem">Send an Enquiry</h2>
   <form method="post" class="form-grid" style="margin-top:2rem">
     <?= csrf_field() ?>
     <input type="hidden" name="form_token" value="<?= esc(form_token('contact')) ?>">

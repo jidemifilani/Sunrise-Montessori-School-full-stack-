@@ -55,6 +55,18 @@ function page_content_schema() {
             'intro_text' => ['label' => 'Intro Text', 'type' => 'textarea',
                 'default' => "We'd love to hear from you. Reach out with any questions about admissions, our programmes, or a visit to campus."],
         ],
+        'policies' => [
+            'safeguarding_text' => ['label' => 'Safeguarding Policy', 'type' => 'textarea',
+                'default' => "The safety and wellbeing of every child is our first priority. All staff undergo background checks and mandatory annual safeguarding training. Visitors sign in and are never left unsupervised with children, and every classroom operates a clear-line-of-sight policy. Any concern can be raised confidentially with the Head of School at any time."],
+            'conduct_text' => ['label' => 'Code of Conduct', 'type' => 'textarea',
+                'default' => "We expect every member of our community — staff, parents and visitors — to treat children and one another with courtesy and respect. Discipline in the classroom follows Montessori principles: natural and logical consequences, redirection, and grace-and-courtesy lessons rather than punitive measures."],
+            'health_safety_text' => ['label' => 'Health & Safety Policy', 'type' => 'textarea',
+                'default' => "Our campus undergoes regular safety inspections, all staff are trained in first aid and emergency procedures, and every classroom keeps an up-to-date register of allergies and medical needs. Fire and emergency drills are held each term."],
+            'admissions_policy_text' => ['label' => 'Admissions Policy', 'type' => 'textarea',
+                'default' => "Admission is open to all families regardless of background, offered in order of application subject to age-appropriate space availability. Places are confirmed only once an observation visit and completed application have been received."],
+            'anti_bullying_text' => ['label' => 'Anti-Bullying Policy', 'type' => 'textarea',
+                'default' => "We take a proactive approach to preventing bullying through grace-and-courtesy lessons, mixed-age community building, and close observation by trained guides. Any reported incident is investigated promptly and addressed with all families involved."],
+        ],
     ];
 }
 
