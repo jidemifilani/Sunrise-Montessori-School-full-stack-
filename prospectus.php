@@ -18,7 +18,7 @@ foreach ($feeItems as $f) $feesByClass[$f['class_level']][] = $f;
 <title>Prospectus — <?= esc(SCHOOL_NAME) ?></title>
 <link rel="stylesheet" href="<?= asset_url('assets/css/fonts.css') ?>">
 <style>
-  :root{--primary:<?= COLOR_PRIMARY ?>;--accent:<?= COLOR_ACCENT ?>;}
+  :root{--primary:<?= site_color($pdo, 'primary') ?>;--accent:<?= site_color($pdo, 'accent') ?>;}
   body{font-family:'Inter',sans-serif;color:#222;max-width:800px;margin:2rem auto;padding:0 1.5rem;line-height:1.6}
   h1,h2{font-family:'Playfair Display',serif;color:var(--primary)}
   .rc-header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--primary);padding-bottom:1rem;margin-bottom:1.5rem}
@@ -35,7 +35,7 @@ foreach ($feeItems as $f) $feesByClass[$f['class_level']][] = $f;
 <body>
 <div class="rc-header">
   <div><h1 style="margin:0"><?= esc(SCHOOL_NAME) ?></h1><small><?= esc(SCHOOL_TAGLINE) ?></small></div>
-  <img src="/<?= esc(SCHOOL_LOGO) ?>" alt="" onerror="this.style.display='none'">
+  <img src="/<?= esc(site_logo($pdo)) ?>" alt="" onerror="this.style.display='none'">
 </div>
 
 <div class="no-print"><button onclick="window.print()">Print / Save as PDF</button>

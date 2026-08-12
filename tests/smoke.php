@@ -65,7 +65,7 @@ foreach (['index.php', 'about.php', 'programmes.php', 'admissions.php', 'contact
 echo "\nProtected pages redirect without a session:\n";
 foreach (['admin/index.php', 'admin/attendance.php', 'admin/curriculum.php', 'admin/class-teachers.php',
           'admin/classes.php', 'admin/results-bulk.php', 'admin/clubs.php', 'admin/club-activities.php',
-          'admin/pages.php', 'admin/documents.php', 'admin/data-requests.php',
+          'admin/pages.php', 'admin/documents.php', 'admin/data-requests.php', 'admin/site-settings.php',
           'admin/tour-requests.php', 'admin/faqs.php', 'admin/newsletter.php',
           'admin/staff-directory.php', 'admin/term-dates.php', 'admin/site-alerts.php',
           'admin/uniform-items.php', 'admin/resources.php', 'admin/class-capacity.php',

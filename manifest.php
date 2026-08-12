@@ -1,6 +1,8 @@
 <?php
 // Unauthenticated, no session needed — same lightweight pattern as healthz.php.
-require_once __DIR__ . '/includes/config.php';
+// Still needs $pdo (via db.php) to read any admin-set logo/theme color override.
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/site.php';
 header('Content-Type: application/manifest+json');
 echo json_encode([
     'name' => SCHOOL_NAME,
@@ -10,8 +12,8 @@ echo json_encode([
     'scope' => '/',
     'display' => 'standalone',
     'background_color' => '#ffffff',
-    'theme_color' => COLOR_PRIMARY,
+    'theme_color' => site_color($pdo, 'primary'),
     'icons' => [
-        ['src' => '/' . SCHOOL_LOGO, 'sizes' => '300x300', 'type' => 'image/png', 'purpose' => 'any'],
+        ['src' => '/' . site_logo($pdo), 'sizes' => '300x300', 'type' => 'image/png', 'purpose' => 'any'],
     ],
 ], JSON_UNESCAPED_SLASHES);

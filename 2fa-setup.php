@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE users SET totp_secret = ?, totp_enabled = 1 WHERE id = ?")
                 ->execute([$secret, $u['id']]);
             unset($_SESSION['pending_totp_secret']);
+            $_SESSION['user']['totp_enabled'] = true;
             flash('Two-factor authentication is now enabled on your account.');
             redirect('/2fa-setup.php');
         }
@@ -29,7 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (password_verify($_POST['password'] ?? '', $row['password_hash'])) {
             $pdo->prepare("UPDATE users SET totp_secret = NULL, totp_enabled = 0 WHERE id = ?")
                 ->execute([$u['id']]);
-            flash('Two-factor authentication has been disabled.');
+            $_SESSION['user']['totp_enabled'] = false;
+            flash($u['role'] === 'admin'
+                ? 'Two-factor authentication has been disabled. As an admin account, you will be asked to set it up again on your next admin page visit.'
+                : 'Two-factor authentication has been disabled.');
             redirect('/2fa-setup.php');
         }
         $error = 'Incorrect password.';
@@ -68,8 +72,8 @@ require_once __DIR__ . '/includes/header.php';
          <strong>Issuer:</strong> <?= esc(SCHOOL_NAME) ?></p>
       <p><strong>Manual entry key:</strong><br>
          <code style="font-size:1.1rem;letter-spacing:.1em"><?= esc($pendingSecretGrouped) ?></code></p>
-      <p style="font-size:.85rem;color:#888;word-break:break-all">Setup URI (for apps that accept manual URI entry):<br>
-         <code><?= esc($uri) ?></code></p>
+      <p style="font-size:.85rem;color:#888;word-break:break-all">Setup URI (tap to open directly in an authenticator app on this device, or paste into one that accepts manual URI entry):<br>
+         <a href="<?= esc($uri) ?>"><code><?= esc($uri) ?></code></a></p>
     </div>
     <form method="post" class="form-grid" style="grid-template-columns:1fr">
       <?= csrf_field() ?>

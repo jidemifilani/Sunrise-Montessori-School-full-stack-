@@ -80,6 +80,12 @@ function notify_admin($subject, $body) {
 
 function naira($amount) { return '₦' . number_format((float)$amount, 2); }
 
+// Splits an admin-entered "one item per line" textarea (e.g. job requirements) into a
+// clean array of non-empty, trimmed lines — for rendering as a bullet list.
+function text_lines($text) {
+    return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string)$text))));
+}
+
 // 1 -> "st", 2 -> "nd", 3 -> "rd", 4-20 -> "th", 21 -> "st", etc. — for report card position.
 function ordinal_suffix($n) {
     $n = (int)$n;

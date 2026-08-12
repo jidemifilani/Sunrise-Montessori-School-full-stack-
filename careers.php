@@ -20,9 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/careers.php');
     }
 
-    $st = $pdo->prepare("SELECT id FROM job_postings WHERE id = ? AND active = 1");
+    $st = $pdo->prepare("SELECT id, deadline FROM job_postings WHERE id = ? AND active = 1");
     $st->execute([$jobId]);
-    if (!$st->fetchColumn()) {
+    $jobRow = $st->fetch();
+    if (!$jobRow || ($jobRow['deadline'] && strtotime($jobRow['deadline']) < strtotime('today'))) {
         flash('That vacancy is no longer accepting applications.');
         redirect('/careers.php');
     }
@@ -77,11 +78,39 @@ $jobs = $pdo->query("SELECT * FROM job_postings WHERE active = 1 ORDER BY posted
     <p style="text-align:center;color:#888">No vacancies open right now — check back soon, or send a speculative
       CV via our <a href="/contact.php">Contact page</a>.</p>
   <?php else: ?>
-    <?php foreach ($jobs as $job): ?>
+    <?php foreach ($jobs as $job):
+      $deadlinePassed = $job['deadline'] && strtotime($job['deadline']) < strtotime('today');
+      $requirements = text_lines($job['requirements']);
+      $responsibilities = text_lines($job['responsibilities'] ?? ''); ?>
     <details class="faq-item" <?= $appliedJobId === (int)$job['id'] && $errors ? 'open' : '' ?>>
       <summary><span><?= esc($job['title']) ?> &mdash; <?= esc(ucwords(str_replace('-', ' ', $job['employment_type']))) ?><?php if ($job['department']): ?> &middot; <?= esc($job['department']) ?><?php endif; ?></span></summary>
       <div class="faq-answer">
+        <p style="color:#888;font-size:.85rem;margin-bottom:.8rem">
+          <?php if ($job['location']): ?>📍 <?= esc($job['location']) ?><?php endif; ?>
+          <?php if ($job['location'] && $job['deadline']): ?> &middot; <?php endif; ?>
+          <?php if ($job['deadline']): ?>
+            <?= $deadlinePassed ? 'Applications closed ' . date('j M Y', strtotime($job['deadline'])) : 'Apply by ' . date('j M Y', strtotime($job['deadline'])) ?>
+          <?php endif; ?>
+        </p>
         <p><?= nl2br(esc($job['description'])) ?></p>
+
+        <?php if ($requirements): ?>
+          <h4 style="margin-top:1.2rem;font-size:.95rem;color:var(--primary)">Requirements</h4>
+          <ul style="margin:.5rem 0 0 1.2rem">
+            <?php foreach ($requirements as $req): ?><li><?= esc($req) ?></li><?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+
+        <?php if ($responsibilities): ?>
+          <h4 style="margin-top:1.2rem;font-size:.95rem;color:var(--primary)">Responsibilities</h4>
+          <ul style="margin:.5rem 0 0 1.2rem">
+            <?php foreach ($responsibilities as $resp): ?><li><?= esc($resp) ?></li><?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+
+        <?php if ($deadlinePassed): ?>
+          <p style="margin-top:1.4rem;color:#888">The application window for this role has closed.</p>
+        <?php else: ?>
         <form method="post" enctype="multipart/form-data" style="display:grid;gap:1rem;margin-top:1.4rem;max-width:520px">
           <?= csrf_field() ?>
           <input type="hidden" name="job_id" value="<?= (int)$job['id'] ?>">
@@ -104,6 +133,7 @@ $jobs = $pdo->query("SELECT * FROM job_postings WHERE active = 1 ORDER BY posted
             <?= $appliedJobId === (int)$job['id'] ? $fieldError('resume') : '' ?></div>
           <div><button class="btn btn-accent" type="submit">Apply for This Role</button></div>
         </form>
+        <?php endif; ?>
       </div>
     </details>
     <?php endforeach; ?>

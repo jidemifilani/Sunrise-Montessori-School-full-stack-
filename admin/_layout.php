@@ -15,14 +15,14 @@ function nav_a($href, $label, $key, $apage) {
 <title>Admin — <?= esc($pageTitle ?? 'Dashboard') ?></title>
 <link rel="stylesheet" href="<?= asset_url('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset_url('assets/css/style.css') ?>">
-<style>:root{--primary:<?= COLOR_PRIMARY ?>;--accent:<?= COLOR_ACCENT ?>;--dark:<?= COLOR_DARK ?>;}</style>
+<style>:root{--primary:<?= site_color($pdo, 'primary') ?>;--accent:<?= site_color($pdo, 'accent') ?>;--dark:<?= site_color($pdo, 'dark') ?>;}</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <div class="dash">
   <aside class="sidebar">
     <div class="sidebar-brand">
-      <img src="/<?= esc(SCHOOL_LOGO) ?>" alt="" onerror="this.style.display='none'">
+      <img src="/<?= esc(site_logo($pdo)) ?>" alt="" onerror="this.style.display='none'">
       <h2><?= esc(SCHOOL_NAME) ?><br><small style="font-weight:400;color:#aaa">Admin CMS</small></h2>
     </div>
     <?php
@@ -55,13 +55,14 @@ function nav_a($href, $label, $key, $apage) {
     nav_a('/admin/skills-entry.php','Skills &amp; Remarks','skillsentry',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/grade-scale.php','Grading Scale','gradescale',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/skill-categories.php','Skill Categories','skillcats',$apage);
-    if ($u['role'] === 'admin') nav_a('/admin/report-settings.php','Report Card Settings','reportsettings',$apage);
+    if ($u['role'] === 'admin') nav_a('/admin/report-settings.php','Report Card Designer','reportsettings',$apage);
     nav_a('/admin/attendance.php','Attendance','attendance',$apage);
     nav_a('/admin/curriculum.php','Curriculum','curriculum',$apage);
     nav_a('/admin/class-log.php','Class Activity Log','classlog',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/fees.php','Fees & Invoices','fees',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/class-teachers.php','Class Teachers','teachers',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/pages.php','Site Content','pages',$apage);
+    if ($u['role'] === 'admin') nav_a('/admin/site-settings.php','Site Settings','sitesettings',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/documents.php','Documents','documents',$apage);
     if ($u['role'] === 'admin') nav_a('/admin/data-requests.php','Privacy Requests','datarequests',$apage);
     ?>

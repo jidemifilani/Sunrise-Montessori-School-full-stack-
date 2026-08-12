@@ -35,12 +35,12 @@ catch (Exception $e) {}
 <link rel="stylesheet" href="<?= asset_url('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset_url('assets/css/style.css') ?>">
 <link rel="manifest" href="/manifest.php">
-<meta name="theme-color" content="<?= COLOR_PRIMARY ?>">
+<meta name="theme-color" content="<?= site_color($pdo, 'primary') ?>">
 <style>
 :root{
-  --primary: <?= COLOR_PRIMARY ?>;
-  --accent:  <?= COLOR_ACCENT ?>;
-  --dark:    <?= COLOR_DARK ?>;
+  --primary: <?= site_color($pdo, 'primary') ?>;
+  --accent:  <?= site_color($pdo, 'accent') ?>;
+  --dark:    <?= site_color($pdo, 'dark') ?>;
 }
 </style>
 <script type="application/ld+json"><?= json_encode([
@@ -49,7 +49,7 @@ catch (Exception $e) {}
     'name' => SCHOOL_NAME,
     'description' => SCHOOL_TAGLINE,
     'url' => site_base_url() . '/index.php',
-    'logo' => site_base_url() . '/' . SCHOOL_LOGO,
+    'logo' => site_base_url() . '/' . site_logo($pdo),
     'email' => SCHOOL_EMAIL,
     'telephone' => SCHOOL_PHONE,
     'address' => [
@@ -71,7 +71,7 @@ catch (Exception $e) {}
   <?php endif; ?>
   <div class="container nav-wrap">
     <a class="brand" href="/index.php">
-      <img src="/<?= esc(SCHOOL_LOGO) ?>" alt="<?= esc(SCHOOL_NAME) ?> logo"
+      <img src="/<?= esc(site_logo($pdo)) ?>" alt="<?= esc(SCHOOL_NAME) ?> logo"
            onerror="this.style.display='none'">
       <span><?= esc(SCHOOL_NAME) ?></span>
     </a>

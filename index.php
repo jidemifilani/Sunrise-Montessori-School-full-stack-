@@ -6,13 +6,23 @@ $latestNews = [];
 try {
   $latestNews = $pdo->query("SELECT * FROM news WHERE published_at IS NOT NULL AND deleted_at IS NULL ORDER BY published_at DESC LIMIT 3")->fetchAll();
 } catch (Exception $e) {}
+
+// Admin-managed hero slider (Admin -> Site Settings). Falls back to the site's
+// original 4 static images if the table is ever emptied out entirely.
+$heroSlides = $pdo->query("SELECT image_path FROM hero_slides ORDER BY sort_order, id")->fetchAll(PDO::FETCH_COLUMN);
+if (!$heroSlides) {
+    $heroSlides = ['assets/img/hero.jpg', 'assets/img/programme-toddler.jpg', 'assets/img/programme-primary.jpg', 'assets/img/programme-elementary.jpg'];
+}
+
+$imgToddler = site_image($pdo, 'programme_toddler', 'assets/img/programme-toddler.jpg');
+$imgPrimary = site_image($pdo, 'programme_primary', 'assets/img/programme-primary.jpg');
+$imgElementary = site_image($pdo, 'programme_elementary', 'assets/img/programme-elementary.jpg');
 ?>
 <section class="hero">
   <div class="hero-slides">
-    <div class="hero-slide active" style="background-image:url('<?= asset_url('assets/img/hero.jpg') ?>')"></div>
-    <div class="hero-slide" style="background-image:url('<?= asset_url('assets/img/programme-toddler.jpg') ?>')"></div>
-    <div class="hero-slide" style="background-image:url('<?= asset_url('assets/img/programme-primary.jpg') ?>')"></div>
-    <div class="hero-slide" style="background-image:url('<?= asset_url('assets/img/programme-elementary.jpg') ?>')"></div>
+    <?php foreach ($heroSlides as $i => $slide): ?>
+      <div class="hero-slide<?= $i === 0 ? ' active' : '' ?>" style="background-image:url('<?= asset_url($slide) ?>')"></div>
+    <?php endforeach; ?>
     <!-- To add a real video slide once you have one:
     <div class="hero-slide"><video src="/assets/video/campus-tour.mp4" autoplay muted loop playsinline poster="<?= asset_url('assets/img/hero.jpg') ?>"></video></div>
     -->
@@ -24,10 +34,9 @@ try {
     <a href="/programmes.php" class="btn btn-outline">Explore Programmes</a>
   </div>
   <div class="hero-dots">
-    <button class="hero-dot active" aria-label="Slide 1"></button>
-    <button class="hero-dot" aria-label="Slide 2"></button>
-    <button class="hero-dot" aria-label="Slide 3"></button>
-    <button class="hero-dot" aria-label="Slide 4"></button>
+    <?php foreach ($heroSlides as $i => $slide): ?>
+      <button class="hero-dot<?= $i === 0 ? ' active' : '' ?>" aria-label="Slide <?= $i + 1 ?>"></button>
+    <?php endforeach; ?>
   </div>
 </section>
 
@@ -36,15 +45,15 @@ try {
     <h2 class="section-title">Our Programmes</h2>
     <p class="section-sub">Prepared environments for every stage of childhood</p>
     <div class="cards">
-      <div class="card"><div class="card-img" style="background-image:url('<?= asset_url('assets/img/programme-toddler.jpg') ?>')"></div>
+      <div class="card"><div class="card-img" style="background-image:url('<?= asset_url($imgToddler) ?>')"></div>
         <div class="card-body"><span class="age">18 months – 3 years</span>
           <h3>Toddler Community</h3>
           <p>A gentle first environment fostering independence, language and movement.</p></div></div>
-      <div class="card"><div class="card-img" style="background-image:url('<?= asset_url('assets/img/programme-primary.jpg') ?>')"></div>
+      <div class="card"><div class="card-img" style="background-image:url('<?= asset_url($imgPrimary) ?>')"></div>
         <div class="card-body"><span class="age">3 – 6 years</span>
           <h3>Primary (Casa dei Bambini)</h3>
           <p>Practical life, sensorial learning, early literacy and numeracy with Montessori materials.</p></div></div>
-      <div class="card"><div class="card-img" style="background-image:url('<?= asset_url('assets/img/programme-elementary.jpg') ?>')"></div>
+      <div class="card"><div class="card-img" style="background-image:url('<?= asset_url($imgElementary) ?>')"></div>
         <div class="card-body"><span class="age">6 – 12 years</span>
           <h3>Elementary</h3>
           <p>Cosmic education — big ideas, research projects and collaborative learning.</p></div></div>
@@ -66,7 +75,7 @@ try {
       </div>
       <div class="tab-panels">
         <div class="tab-panel active" id="tab-toddler">
-          <div class="tab-media" style="background-image:url('<?= asset_url('assets/img/programme-toddler.jpg') ?>')"></div>
+          <div class="tab-media" style="background-image:url('<?= asset_url($imgToddler) ?>')"></div>
           <div class="tab-text">
             <h3>Toddler Community</h3>
             <p>Scaled entirely to a toddler's size, this room is furnished with low shelves,
@@ -76,7 +85,7 @@ try {
           </div>
         </div>
         <div class="tab-panel" id="tab-primary">
-          <div class="tab-media" style="background-image:url('<?= asset_url('assets/img/programme-primary.jpg') ?>')"></div>
+          <div class="tab-media" style="background-image:url('<?= asset_url($imgPrimary) ?>')"></div>
           <div class="tab-text">
             <h3>Primary — Casa dei Bambini</h3>
             <p>The classic Montessori classroom, with iconic materials like the Pink Tower and
@@ -86,7 +95,7 @@ try {
           </div>
         </div>
         <div class="tab-panel" id="tab-elementary">
-          <div class="tab-media" style="background-image:url('<?= asset_url('assets/img/programme-elementary.jpg') ?>')"></div>
+          <div class="tab-media" style="background-image:url('<?= asset_url($imgElementary) ?>')"></div>
           <div class="tab-text">
             <h3>Elementary</h3>
             <p>A room built for big questions: reference materials, research corners and space

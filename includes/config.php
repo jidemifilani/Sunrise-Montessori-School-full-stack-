@@ -60,6 +60,12 @@ define('DB_PASS', env('DB_PASS', ''));
 define('PAYSTACK_PUBLIC_KEY', env('PAYSTACK_PUBLIC_KEY', 'pk_test_xxxxxxxxxxxx'));
 define('PAYSTACK_SECRET_KEY', env('PAYSTACK_SECRET_KEY', 'sk_test_xxxxxxxxxxxx'));
 
+// ---- Security ----
+// When true, admin accounts are forced into 2FA setup (see includes/auth.php)
+// before they can reach any admin page. Flip to false to pause the requirement
+// without touching the enforcement code — flip back to true to re-enable it.
+define('REQUIRE_ADMIN_2FA', false);
+
 // ---- Site ----
 define('BASE_URL', ''); // e.g. https://yourschool.com (no trailing slash)
 date_default_timezone_set('Africa/Lagos');

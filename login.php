@@ -61,6 +61,7 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 <section class="page-hero"><h1>Portal Login</h1></section>
 <section class="section"><div class="container" style="max-width:440px">
+  <?php if (!empty($_GET['timeout'])): ?><div class="flash">You were signed out after a period of inactivity. Please log in again.</div><?php endif; ?>
   <?= flash() ?>
   <form method="post" class="form-grid" style="grid-template-columns:1fr">
     <?= csrf_field() ?>

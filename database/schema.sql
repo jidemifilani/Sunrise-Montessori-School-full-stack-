@@ -272,8 +272,22 @@ CREATE TABLE report_card_settings (
   show_position TINYINT(1) NOT NULL DEFAULT 1,
   show_class_average TINYINT(1) NOT NULL DEFAULT 1,
   show_skills TINYINT(1) NOT NULL DEFAULT 1,
+  show_photo TINYINT(1) NOT NULL DEFAULT 1,
+  show_signatures TINYINT(1) NOT NULL DEFAULT 1,
   next_term_begins DATE NULL,
-  grading_note VARCHAR(255)
+  grading_note VARCHAR(255),
+  footer_note VARCHAR(255) NULL,
+  watermark_text VARCHAR(60) NULL,
+  show_attendance TINYINT(1) NOT NULL DEFAULT 1,
+  show_cumulative_average TINYINT(1) NOT NULL DEFAULT 0,
+  show_motto TINYINT(1) NOT NULL DEFAULT 0,
+  show_confidential_notice TINYINT(1) NOT NULL DEFAULT 0,
+  show_term_dates TINYINT(1) NOT NULL DEFAULT 1,
+  show_remark_column TINYINT(1) NOT NULL DEFAULT 1,
+  show_reference_number TINYINT(1) NOT NULL DEFAULT 1,
+  header_style ENUM('classic','banner') NOT NULL DEFAULT 'classic',
+  report_accent_color VARCHAR(7) NULL,
+  table_style ENUM('bordered','striped') NOT NULL DEFAULT 'bordered'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE fee_items (
@@ -525,8 +539,12 @@ CREATE TABLE job_postings (
   id INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(160) NOT NULL,
   department VARCHAR(100),
+  location VARCHAR(120) NULL,
   employment_type ENUM('full-time','part-time','contract') NOT NULL DEFAULT 'full-time',
+  deadline DATE NULL,
   description TEXT NOT NULL,
+  requirements TEXT NOT NULL,      -- one requirement per line, rendered as a bullet list
+  responsibilities TEXT NULL,      -- one responsibility per line, rendered as a bullet list
   active TINYINT(1) NOT NULL DEFAULT 1,
   posted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -662,3 +680,38 @@ INSERT INTO curriculum_activities (class_level,area,name,description,sort_order)
 ('Elementary','Cosmic Education','Timeline of Life','A visual timeline exploring the emergence of life on Earth.',6),
 ('Elementary','Culture','Botany Cabinet','Learning leaf shapes and plant classification through hands-on nomenclature.',7),
 ('Elementary','Research','Going-Out Research Project','A self-directed research project culminating in a presentation to the class.',8);
+
+-- Single-row site branding overrides (see admin/site-settings.php). NULL columns mean
+-- "not overridden yet" — the site falls back to the SCHOOL_LOGO/COLOR_* constants in
+-- includes/config.php, so a fresh install looks identical until an admin changes something.
+CREATE TABLE site_settings (
+  id TINYINT PRIMARY KEY DEFAULT 1,
+  logo_path VARCHAR(255) NULL,
+  color_primary VARCHAR(7) NULL,
+  color_accent VARCHAR(7) NULL,
+  color_dark VARCHAR(7) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO site_settings (id) VALUES (1);
+
+-- Homepage hero slider images, admin-managed (see admin/site-settings.php). Seeded with
+-- the site's original 4 static images so the homepage looks unchanged until edited.
+CREATE TABLE hero_slides (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  image_path VARCHAR(255) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO hero_slides (image_path, sort_order) VALUES
+('assets/img/hero.jpg', 1),
+('assets/img/programme-toddler.jpg', 2),
+('assets/img/programme-primary.jpg', 3),
+('assets/img/programme-elementary.jpg', 4);
+
+-- Named, single-image content slots referenced by key from PHP (site_image($pdo,'key')),
+-- e.g. the three programme photos reused on the homepage and Programmes page. A missing
+-- key just falls back to the page's built-in default image.
+CREATE TABLE site_images (
+  img_key VARCHAR(60) PRIMARY KEY,
+  image_path VARCHAR(255) NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

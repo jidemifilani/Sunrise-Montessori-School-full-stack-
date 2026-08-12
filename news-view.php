@@ -38,7 +38,7 @@ require_once __DIR__ . '/includes/header.php';
     'publisher' => [
         '@type' => 'Organization',
         'name' => SCHOOL_NAME,
-        'logo' => ['@type' => 'ImageObject', 'url' => site_base_url() . '/' . SCHOOL_LOGO],
+        'logo' => ['@type' => 'ImageObject', 'url' => site_base_url() . '/' . site_logo($pdo)],
     ],
     'mainEntityOfPage' => current_url(),
 ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
